@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gorilla Script Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gorilla: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                            950: '#052e16',
+                        },
+                        dark: {
+                            bg: '#0a0a0a',
+                            card: '#121212',
+                            input: '#1a1a1a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Syntax Highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-csharp.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0a0a0a; color: #e5e5e5; }
+        code, pre { font-family: 'JetBrains Mono', monospace; }
+        .neon-glow { box-shadow: 0 0 10px rgba(34, 197, 94, 0.2); }
+        .neon-border:focus { box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.5); border-color: #22c55e; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #22c55e; }
+
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+    
+    <script type="importmap">
+    {
+        "imports": {
+            "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.39.3"
+        }
+    }
+    </script>
+</head>
+<body class="flex flex-col min-h-screen overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="border-b border-white/10 bg-dark-card/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="window.router.navigate('/')">
+                    <img src="gorilla_logo.png" alt="Logo" class="h-10 w-10">
+                    <span class="text-xl font-bold tracking-tight text-white">GORILLA<span class="text-gorilla-500">SCRIPT</span></span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4" id="nav-links">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-white">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div class="md:hidden hidden bg-dark-card border-b border-white/10" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3" id="mobile-nav-links"></div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="app" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full"></main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-dark-card py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-gray-500 text-sm">
+            <p>&copy; 2023 Gorilla Script Hub. Built for C# Developers.</p>
+        </div>
+    </footer>
+
+    <!-- Supabase Settings Modal -->
+    <div id="sb-settings-modal" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" id="sb-modal-backdrop"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-lg p-6 fade-in">
+            <div class="bg-dark-card border border-gorilla-500/30 rounded-2xl shadow-2xl p-6 relative">
+                <button id="close-sb-modal" class="absolute top-4 right-4 text-gray-400 hover:text-white transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+                
+                <h2 class="text-2xl font-bold text-white mb-2 flex items-center gap-2">
+                    <span class="text-gorilla-500 drop-shadow-[0_0_10px_rgba(34,197,94,0.5)]">⚡</span> Connection Setup
+                </h2>
+                <p class="text-gray-400 text-sm mb-6">Enter your Supabase credentials to enable real-time authentication and database storage.</p>
+                
+                <form id="sb-config-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-gray-500 font-bold mb-1">Project URL</label>
+                        <input type="url" id="sb-url" placeholder="https://xyz.supabase.co" class="w-full bg-dark-input border border-white/10 rounded-lg px-4 py-2 text-white text-sm focus:border-gorilla-500 focus:ring-1 focus:ring-gorilla-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-gray-500 font-bold mb-1">Anon Public Key</label>
+                        <input type="text" id="sb-key" placeholder="eyJhb..." class="w-full bg-dark-input border border-white/10 rounded-lg px-4 py-2 text-white text-sm focus:border-gorilla-500 focus:ring-1 focus:ring-gorilla-500 outline-none transition">
+                    </div>
+                    
+                    <div class="bg-gorilla-900/20 border border-gorilla-500/20 rounded p-3 mt-4">
+                        <p class="text-xs text-gorilla-200 leading-relaxed">
+                            <strong>Requirement:</strong> Ensure your Supabase project has a table named <code>scripts</code> with columns: 
+                            <span class="font-mono opacity-70">id, created_at, title, description, image, code, user_id, author</span>.
+                        </p>
+                    </div>
+
+                    <div class="pt-2 flex gap-3">
+                        <button type="button" id="clear-config-btn" class="px-4 py-2 rounded-lg border border-white/10 text-red-400 hover:bg-white/5 text-sm font-medium transition">Reset to Demo</button>
+                        <button type="submit" class="flex-grow bg-gorilla-600 hover:bg-gorilla-500 text-white font-bold py-2 rounded-lg transition shadow-lg shadow-gorilla-900/20 active:scale-95">Connect</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { createClient } from '@supabase/supabase-js';
+
+        // --- Supabase Config & State ---
+        const storedConfig = JSON.parse(localStorage.getItem('gorilla_sb_config') || '{}');
+        const SUPABASE_URL = storedConfig.url || 'https://zlvhncfiuvrgsohzywzn.supabase.co'; 
+        const SUPABASE_KEY = storedConfig.key || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsdmhuY2ZpdXZyZ3NvaHp5d3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgxNDMwMzksImV4cCI6MjA4MzcxOTAzOX0.u8YBLUhtE8oCwHJqnLEk0hdQcGDywO0zwXQq6dAwzEY';
+
+        let supabase = null;
+        const isDemoMode = !SUPABASE_URL || !SUPABASE_KEY;
+
+        const authState = {
+            user: null
+        };
+
+        function saveConfiguration(url, key) {
+            if (!url || !key) {
+                localStorage.removeItem('gorilla_sb_config');
+            } else {
+                localStorage.setItem('gorilla_sb_config', JSON.stringify({ url, key }));
+            }
+            location.reload();
+        }
+
+        // --- Shared Logic ---
+        async function initSupabase() {
+            if (!isDemoMode) {
+                supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+                const { data } = await supabase.auth.getSession();
+                authState.user = data.session?.user || null;
+            } else {
+                const storedUser = localStorage.getItem('demo_user');
+                if (storedUser) authState.user = JSON.parse(storedUser);
+            }
+            updateNav();
+        }
+
+        async function signIn(email, password) {
+            if (isDemoMode) {
+                const user = { id: 'user_' + Date.now(), email };
+                authState.user = user;
+                localStorage.setItem('demo_user', JSON.stringify(user));
+                updateNav();
+                return { error: null };
+            }
+            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+            if (!error) authState.user = data.user;
+            updateNav();
+            return { data, error };
+        }
+
+        async function signUp(email, password) {
+            if (isDemoMode) {
+                return signIn(email, password);
+            }
+            const { data, error } = await supabase.auth.signUp({ email, password });
+            return { data, error };
+        }
+
+        async function signOut() {
+            if (isDemoMode) {
+                authState.user = null;
+                localStorage.removeItem('demo_user');
+            } else {
+                await supabase.auth.signOut();
+                authState.user = null;
+            }
+            updateNav();
+        }
+
+        async function getScripts() {
+            if (isDemoMode) {
+                const local = localStorage.getItem('gorilla_scripts');
+                return local ? JSON.parse(local) : [
+                    {
+                        id: '1',
+                        title: 'Super Jump v2',
+                        description: 'Allows your character to jump 5x higher. Optimized for performance.',
+                        code: 'using UnityEngine;\n\npublic class SuperJump : MonoBehaviour {\n    public float jumpForce = 50f;\n    void Update() {\n        if (Input.GetKeyDown(KeyCode.Space)) {\n            GetComponent<Rigidbody>().AddForce(Vector3.up * jumpForce, ForceMode.Impulse);\n        }\n    }\n}',
+                        author: 'GorillaMaster',
+                        created_at: new Date().toISOString(),
+                        image: 'script_placeholder.png'
+                    }
+                ];
+            }
+            const { data, error } = await supabase.from('scripts').select('*').order('created_at', { ascending: false });
+            return data || [];
+        }
+
+        async function getScriptById(id) {
+            if (isDemoMode) {
+                const scripts = await getScripts();
+                return scripts.find(s => s.id === id);
+            }
+            const { data } = await supabase.from('scripts').select('*').eq('id', id).single();
+            return data;
+        }
+
+        async function publishScript(scriptData) {
+            if (isDemoMode) {
+                const scripts = await getScripts();
+                const newScript = {
+                    id: Date.now().toString(),
+                    author: authState.user.email.split('@')[0],
+                    created_at: new Date().toISOString(),
+                    ...scriptData
+                };
+                scripts.unshift(newScript);
+                localStorage.setItem('gorilla_scripts', JSON.stringify(scripts));
+                return { data: newScript, error: null };
+            }
+            
+            const { data, error } = await supabase.from('scripts').insert([{
+                ...scriptData,
+                user_id: authState.user.id,
+                author: authState.user.email ? authState.user.email.split('@')[0] : 'Unknown'
+            }]).select();
+            return { data, error };
+        }
+
+        // --- Router ---
+        class Router {
+            constructor() {
+                this.routes = {};
+                this.currentRoute = null;
+            }
+
+            addRoute(path, component) {
+                this.routes[path] = component;
+            }
+
+            init() {
+                window.addEventListener('popstate', () => this.handleRoute());
+                this.handleRoute();
+            }
+
+            navigate(path) {
+                window.history.pushState({}, '', path);
+                this.handleRoute();
+            }
+
+            handleRoute() {
+                const path = window.location.pathname;
+                const app = document.getElementById('app');
+                
+                let matchedRoute = null;
+                let params = {};
+
+                for (const routePath of Object.keys(this.routes)) {
+                    const regexPath = routePath.replace(/:\w+/g, '([^/]+)');
+                    const match = path.match(new RegExp(`^${regexPath}$`));
+                    
+                    if (match) {
+                        matchedRoute = routePath;
+                        const paramNames = (routePath.match(/:\w+/g) || []).map(p => p.slice(1));
+                        match.slice(1).forEach((val, i) => {
+                            params[paramNames[i]] = val;
+                        });
+                        break;
+                    }
+                }
+
+                const ViewComponent = this.routes[matchedRoute] || this.routes['/'];
+                
+                if (ViewComponent) {
+                    app.innerHTML = ViewComponent.render(params);
+                    if (ViewComponent.afterRender) {
+                        ViewComponent.afterRender(params);
+                    }
+                    document.getElementById('mobile-menu').classList.add('hidden');
+                }
+            }
+        }
+
+        // --- Views ---
+        
+        const SetupView = {
+            render: () => `
+                <div class="max-w-4xl mx-auto fade-in py-12 px-4">
+                    <div class="bg-dark-card border border-gorilla-500 rounded-2xl p-6 md:p-8 shadow-[0_0_50px_rgba(34,197,94,0.1)] relative overflow-hidden">
+                        <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: linear-gradient(0deg, transparent 24%, rgba(34, 197, 94, .3) 25%, rgba(34, 197, 94, .3) 26%, transparent 27%, transparent 74%, rgba(34, 197, 94, .3) 75%, rgba(34, 197, 94, .3) 76%, transparent 77%, transparent), linear-gradient(90deg, transparent 24%, rgba(34, 197, 94, .3) 25%, rgba(34, 197, 94, .3) 26%, transparent 27%, transparent 74%, rgba(34, 197, 94, .3) 75%, rgba(34, 197, 94, .3) 76%, transparent 77%, transparent); background-size: 50px 50px;"></div>
+
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="bg-gorilla-900/50 p-3 rounded-lg border border-gorilla-500/30">
+                                    <svg class="w-8 h-8 text-gorilla-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                                </div>
+                                <div>
+                                    <h1 class="text-3xl font-bold text-white">Database Initialization</h1>
+                                    <p class="text-gorilla-400 font-mono text-sm">System Admin Access Granted</p>
+                                </div>
+                            </div>
+
+                            <div class="mb-8 bg-gorilla-900/20 border-l-4 border-gorilla-500 p-4 rounded-r">
+                                <p class="text-gray-300 text-sm md:text-base">
+                                    <strong class="text-white">Setup Required:</strong> Run the following SQL in your Supabase project's <span class="text-white font-bold bg-white/10 px-1 rounded">SQL Editor</span> to automatically configure the required tables and security policies.
+                                </p>
+                            </div>
+
+                            <div class="relative group">
+                                <div class="absolute -inset-1 bg-gradient-to-r from-gorilla-600 to-green-600 rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+                                <div class="relative rounded-lg bg-[#0d1117] border border-white/10 p-4">
+                                    <div class="flex justify-between items-center mb-2 border-b border-white/10 pb-2">
+                                        <span class="text-xs font-mono text-gray-500">init_schema.sql</span>
+                                        <button id="copy-sql-btn" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1 rounded transition flex items-center gap-1">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                            Copy SQL
+                                        </button>
+                                    </div>
+                                    <pre class="font-mono text-xs md:text-sm text-gray-300 overflow-x-auto whitespace-pre p-2 custom-scrollbar" id="sql-block" style="max-height: 400px;">
+-- 1. Enable UUID extension for ID generation
+create extension if not exists "uuid-ossp";
+
+-- 2. Create Scripts Table
+create table if not exists scripts (
+  id uuid default uuid_generate_v4() primary key,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+  title text not null,
+  description text,
+  image text,
+  code text not null,
+  user_id uuid references auth.users(id),
+  author text
+);
+
+-- 3. Enable Row Level Security (RLS)
+alter table scripts enable row level security;
+
+-- 4. Create Policies
+-- Allow anyone to view scripts
+create policy "Public scripts are viewable by everyone"
+  on scripts for select
+  using ( true );
+
+-- Allow authenticated users to insert their own scripts
+create policy "Users can insert their own scripts"
+  on scripts for insert
+  with check ( auth.uid() = user_id );
+
+-- Allow users to update only their own scripts
+create policy "Users can update own scripts"
+  on scripts for update
+  using ( auth.uid() = user_id );
+
+-- Allow users to delete only their own scripts
+create policy "Users can delete own scripts"
+  on scripts for delete
+  using ( auth.uid() = user_id );
+
+-- 5. Storage (Optional: For Script Images)
+-- Note: You may need to create a bucket named 'images' manually in the Storage UI if this fails
+insert into storage.buckets (id, name, public) 
+values ('images', 'images', true)
+on conflict (id) do nothing;
+
+create policy "Public Access"
+  on storage.objects for select
+  using ( bucket_id = 'images' );
+
+create policy "Authenticated Upload"
+  on storage.objects for insert
+  with check ( bucket_id = 'images' and auth.role() = 'authenticated' );
+                                    </pre>
+                                </div>
+                            </div>
+
+                            <div class="mt-8 flex justify-between items-center">
+                                <div class="text-xs text-gray-500">
+                                    Current DB Config: <span class="font-mono text-gorilla-400">${localStorage.getItem('gorilla_sb_config') ? 'Active' : 'Missing'}</span>
+                                </div>
+                                <button onclick="window.router.navigate('/login')" class="text-gray-400 hover:text-white transition flex items-center gap-2 text-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                                    Back to Login
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            afterRender: () => {
+                const btn = document.getElementById('copy-sql-btn');
+                const sql = document.getElementById('sql-block').innerText;
+                
+                btn.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(sql);
+                        const original = btn.innerHTML;
+                        btn.innerHTML = `<span class="text-green-400 font-bold">Copied!</span>`;
+                        btn.classList.add('border-green-500');
+                        setTimeout(() => {
+                            btn.innerHTML = original;
+                            btn.classList.remove('border-green-500');
+                        }, 2000);
+                    } catch (err) {
+                        console.error('Failed to copy text: ', err);
+                    }
+                });
+            }
+        };
+
+        const HomeView = {
+            render: () => `
+                <div class="space-y-6 fade-in">
+                    <!-- Hero / Header -->
+                    <div class="text-center py-10">
+                        <h1 class="text-4xl md:text-6xl font-extrabold text-white mb-4">
+                            Unleash Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-gorilla-400 to-gorilla-600">Code</span>
+                        </h1>
+                        <p class="text-gray-400 max-w-2xl mx-auto text-lg">
+                            The premier marketplace for C# scripts. Optimized, verified, and ready to deploy into your projects.
+                        </p>
+                        <div class="mt-8 flex justify-center gap-4">
+                            <button onclick="window.router.navigate('/publish')" class="bg-gorilla-600 hover:bg-gorilla-500 text-white font-bold py-3 px-8 rounded-full transition transform hover:scale-105 shadow-lg shadow-gorilla-900/50">
+                                Upload Script
+                            </button>
+                            <div class="relative">
+                                <input type="text" id="search-bar" placeholder="Search scripts..." class="bg-dark-input border border-white/10 text-white rounded-full py-3 px-6 w-64 focus:outline-none focus:border-gorilla-500 focus:ring-1 focus:ring-gorilla-500 transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid -->
+                    <div id="script-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="col-span-full text-center py-20 text-gray-500 animate-pulse">Loading scripts...</div>
+                    </div>
+                </div>
+            `,
+            afterRender: async () => {
+                const scripts = await getScripts();
+                const grid = document.getElementById('script-grid');
+                
+                if (scripts.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full text-center text-gray-400">No scripts found. Be the first to publish!</div>`;
+                    return;
+                }
+
+                grid.innerHTML = scripts.map(script => `
+                    <div class="group bg-dark-card border border-white/5 rounded-xl overflow-hidden hover:border-gorilla-500/50 transition duration-300 flex flex-col h-full cursor-pointer" onclick="window.router.navigate('/script/${script.id}')">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="${script.image || 'script_placeholder.png'}" alt="${script.title}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-dark-card to-transparent"></div>
+                            <div class="absolute bottom-2 left-3">
+                                <span class="bg-gorilla-900/80 text-gorilla-300 text-xs px-2 py-1 rounded border border-gorilla-500/30">C#</span>
+                            </div>
+                        </div>
+                        <div class="p-5 flex-grow flex flex-col">
+                            <h3 class="text-xl font-bold text-white mb-2 group-hover:text-gorilla-400 transition">${script.title}</h3>
+                            <p class="text-gray-400 text-sm line-clamp-2 mb-4 flex-grow">${script.description}</p>
+                            <div class="flex items-center justify-between text-xs text-gray-500 mt-auto pt-4 border-t border-white/5">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 rounded-full bg-gradient-to-br from-gray-700 to-gray-800 flex items-center justify-center text-white font-bold">
+                                        ${script.author ? script.author[0].toUpperCase() : 'U'}
+                                    </div>
+                                    <span>${script.author || 'Anonymous'}</span>
+                                </div>
+                                <span>${new Date(script.created_at).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Simple Search
+                document.getElementById('search-bar').addEventListener('input', (e) => {
+                    const term = e.target.value.toLowerCase();
+                    const cards = grid.children;
+                    Array.from(cards).forEach(card => {
+                        const title = card.querySelector('h3').innerText.toLowerCase();
+                        const desc = card.querySelector('p').innerText.toLowerCase();
+                        if (title.includes(term) || desc.includes(term)) {
+                            card.style.display = 'flex';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            }
+        };
+
+        const LoginView = {
+            render: () => `
+                <div class="min-h-[80vh] flex items-center justify-center fade-in">
+                    <div class="bg-dark-card border border-white/10 p-8 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden">
+                        <!-- Decorative Glow -->
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-gorilla-500 to-transparent"></div>
+
+                        <h2 class="text-3xl font-bold text-center text-white mb-2">Access Hub</h2>
+                        <p class="text-center text-gray-400 mb-8 text-sm">Login to publish and manage your scripts</p>
+
+                        <form id="auth-form" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-1">Email or Username</label>
+                                <input type="text" id="email" required class="w-full bg-dark-input border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-gorilla-500 focus:ring-1 focus:ring-gorilla-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-1">Password</label>
+                                <input type="password" id="password" required class="w-full bg-dark-input border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-gorilla-500 focus:ring-1 focus:ring-gorilla-500 transition">
+                            </div>
+                            
+                            <div class="pt-4">
+                                <button type="submit" id="submit-btn" class="w-full bg-gorilla-600 hover:bg-gorilla-500 text-white font-bold py-3 px-4 rounded-lg transition transform active:scale-95">
+                                    Login
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="mt-6 text-center text-sm">
+                            <span class="text-gray-500" id="toggle-text">Don't have an account?</span>
+                            <button id="toggle-mode" class="text-gorilla-400 hover:text-gorilla-300 font-semibold ml-1">Sign Up</button>
+                        </div>
+
+                        <div id="signup-info" class="mt-4 hidden fade-in">
+                            <div class="bg-gorilla-900/30 border border-gorilla-500/30 rounded-lg p-3 text-xs text-center text-gray-300">
+                                <p class="mb-1 text-gorilla-400 font-semibold">Verification Required</p>
+                                <p>Please check your inbox for a confirmation link.</p>
+                                <p class="mt-1 opacity-75">The email will be from <span class="text-white font-bold">Supabase Auth</span>.</p>
+                            </div>
+                        </div>
+                        
+                        <div id="error-msg" class="mt-4 text-red-400 text-sm text-center hidden"></div>
+                    </div>
+                </div>
+            `,
+            afterRender: () => {
+                let isLogin = true;
+                const form = document.getElementById('auth-form');
+                const submitBtn = document.getElementById('submit-btn');
+                const toggleBtn = document.getElementById('toggle-mode');
+                const toggleText = document.getElementById('toggle-text');
+                const errorMsg = document.getElementById('error-msg');
+                const signupInfo = document.getElementById('signup-info');
+
+                toggleBtn.addEventListener('click', () => {
+                    isLogin = !isLogin;
+                    submitBtn.textContent = isLogin ? 'Login' : 'Create Account';
+                    toggleText.textContent = isLogin ? "Don't have an account?" : "Already have an account?";
+                    toggleBtn.textContent = isLogin ? 'Sign Up' : 'Login';
+                    errorMsg.classList.add('hidden');
+                    
+                    if (!isLogin) {
+                        signupInfo.classList.remove('hidden');
+                    } else {
+                        signupInfo.classList.add('hidden');
+                    }
+                });
+
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const email = document.getElementById('email').value;
+                    const password = document.getElementById('password').value;
+                    
+                    // Check for secret setup code
+                    if (email === '1234567890') {
+                        window.router.navigate('/setup');
+                        return;
+                    }
+
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Processing...';
+                    errorMsg.classList.add('hidden');
+
+                    const { error } = isLogin 
+                        ? await signIn(email, password) 
+                        : await signUp(email, password);
+
+                    if (error) {
+                        errorMsg.textContent = error.message;
+                        errorMsg.classList.remove('hidden');
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = isLogin ? 'Login' : 'Create Account';
+                    } else {
+                        window.router.navigate('/');
+                    }
+                });
+            }
+        };
+
+        const PublishView = {
+            render: () => `
+                <div class="max-w-3xl mx-auto fade-in">
+                    <div class="bg-dark-card border border-white/5 rounded-2xl p-6 md:p-8">
+                        <h1 class="text-3xl font-bold text-white mb-6 border-b border-white/10 pb-4">Publish New Script</h1>
+                        
+                        <form id="publish-form" class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Script Title</label>
+                                <input type="text" id="p-title" required placeholder="e.g. Anti-Gravity Controller" class="w-full bg-dark-input border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-gorilla-500 focus:ring-1 focus:ring-gorilla-500 transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Description</label>
+                                <textarea id="p-desc" required rows="3" placeholder="What does this script do?" class="w-full bg-dark-input border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-gorilla-500 focus:ring-1 focus:ring-gorilla-500 transition"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Image URL (Optional)</label>
+                                <div class="flex gap-2">
+                                    <input type="url" id="p-image" placeholder="https://..." class="flex-grow bg-dark-input border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-gorilla-500 transition">
+                                    <button type="button" id="preview-img-btn" class="bg-white/5 hover:bg-white/10 px-4 rounded-lg border border-white/10 text-sm">Preview</button>
+                                </div>
+                                <div id="img-preview-box" class="mt-2 hidden">
+                                    <img id="img-preview" src="" class="h-32 rounded object-cover border border-white/10">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">C# Source Code</label>
+                                <div class="relative">
+                                    <textarea id="p-code" required rows="10" class="w-full bg-[#1e1e1e] font-mono text-sm border border-white/10 rounded-lg px-4 py-3 text-gray-300 focus:outline-none focus:border-gorilla-500 transition" spellcheck="false"></textarea>
+                                    <div class="absolute top-2 right-2 text-xs text-gray-600 pointer-events-none">C#</div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 flex items-center justify-end gap-4">
+                                <button type="button" onclick="window.router.navigate('/')" class="text-gray-400 hover:text-white transition">Cancel</button>
+                                <button type="submit" class="bg-gorilla-600 hover:bg-gorilla-500 text-white font-bold py-3 px-8 rounded-lg shadow-lg shadow-gorilla-900/30 transition transform active:scale-95">
+                                    Publish Script
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `,
+            afterRender: () => {
+                // Redirect if not logged in
+                if (!authState.user) {
+                    window.router.navigate('/login');
+                    return;
+                }
+
+                // Image Preview Logic
+                const imgInput = document.getElementById('p-image');
+                const previewBtn = document.getElementById('preview-img-btn');
+                const previewBox = document.getElementById('img-preview-box');
+                const previewImg = document.getElementById('img-preview');
+
+                previewBtn.addEventListener('click', () => {
+                    if(imgInput.value) {
+                        previewImg.src = imgInput.value;
+                        previewBox.classList.remove('hidden');
+                    }
+                });
+
+                // Form Submit
+                document.getElementById('publish-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    const btn = e.target.querySelector('button[type="submit"]');
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="animate-pulse">Publishing...</span>';
+
+                    const scriptData = {
+                        title: document.getElementById('p-title').value,
+                        description: document.getElementById('p-desc').value,
+                        image: document.getElementById('p-image').value || 'script_placeholder.png',
+                        code: document.getElementById('p-code').value
+                    };
+
+                    const { error } = await publishScript(scriptData);
+
+                    if (error) {
+                        alert('Error publishing: ' + error.message);
+                        btn.disabled = false;
+                        btn.innerText = 'Publish Script';
+                    } else {
+                        window.router.navigate('/');
+                    }
+                });
+            }
+        };
+
+        const ScriptDetailView = {
+            render: () => `
+                <div id="detail-container" class="max-w-5xl mx-auto fade-in pb-12">
+                    <div class="animate-pulse flex flex-col gap-4">
+                        <div class="h-64 bg-dark-card rounded-xl"></div>
+                        <div class="h-8 bg-dark-card rounded w-1/3"></div>
+                        <div class="h-4 bg-dark-card rounded w-2/3"></div>
+                    </div>
+                </div>
+            `,
+            afterRender: async (params) => {
+                const script = await getScriptById(params.id);
+                const container = document.getElementById('detail-container');
+
+                if (!script) {
+                    container.innerHTML = `<div class="text-center text-red-400 mt-20">Script not found.</div>`;
+                    return;
+                }
+
+                container.innerHTML = `
+                    <!-- Header Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                        <div class="lg:col-span-2">
+                             <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl mb-6">
+                                <img src="${script.image}" class="w-full h-auto max-h-[400px] object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                                <div class="absolute bottom-6 left-6">
+                                    <h1 class="text-3xl md:text-5xl font-bold text-white mb-2 drop-shadow-md">${script.title}</h1>
+                                    <div class="flex items-center gap-2 text-sm text-gray-300">
+                                        <span class="bg-gorilla-600 px-2 py-0.5 rounded text-white font-bold text-xs">C#</span>
+                                        <span>by <span class="text-gorilla-400 font-semibold">${script.author || 'Unknown'}</span></span>
+                                        <span>• ${new Date(script.created_at).toLocaleDateString()}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-dark-card border border-white/5 rounded-xl p-6">
+                                <h3 class="text-lg font-bold text-white mb-3">About this script</h3>
+                                <p class="text-gray-300 leading-relaxed whitespace-pre-line">${script.description}</p>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar / Action -->
+                        <div class="lg:col-span-1 space-y-4">
+                            <div class="bg-dark-card border border-white/5 rounded-xl p-6 sticky top-24">
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="text-gray-400">License</span>
+                                    <span class="text-white">MIT</span>
+                                </div>
+                                <div class="flex items-center justify-between mb-6">
+                                    <span class="text-gray-400">Language</span>
+                                    <span class="text-gorilla-400">C# (Unity)</span>
+                                </div>
+                                
+                                <button id="download-btn" class="w-full bg-white text-black hover:bg-gray-200 font-bold py-3 rounded-lg flex items-center justify-center gap-2 transition mb-3">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                    Download .cs
+                                </button>
+                                
+                                <button id="copy-btn" class="w-full border border-white/20 text-white hover:bg-white/5 font-semibold py-3 rounded-lg transition">
+                                    Copy to Clipboard
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Code Viewer -->
+                    <div class="rounded-xl overflow-hidden border border-white/10 bg-[#1e1e1e]">
+                        <div class="bg-[#2d2d2d] px-4 py-2 flex items-center justify-between border-b border-black/20">
+                            <span class="text-xs font-mono text-gray-400">Source Code Preview</span>
+                        </div>
+                        <pre class="!m-0 !bg-transparent !p-4 overflow-x-auto"><code class="language-csharp">${script.code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>
+                    </div>
+                `;
+
+                // Highlight code
+                if (window.Prism) {
+                    window.Prism.highlightAll();
+                }
+
+                // Logic
+                document.getElementById('download-btn').addEventListener('click', () => {
+                    const blob = new Blob([script.code], { type: 'text/plain' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${script.title.replace(/\s+/g, '_')}.cs`;
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                });
+
+                document.getElementById('copy-btn').addEventListener('click', async (e) => {
+                    await navigator.clipboard.writeText(script.code);
+                    const originalText = e.target.innerText;
+                    e.target.innerText = "Copied!";
+                    e.target.classList.add('text-gorilla-400', 'border-gorilla-500');
+                    setTimeout(() => {
+                        e.target.innerText = originalText;
+                        e.target.classList.remove('text-gorilla-400', 'border-gorilla-500');
+                    }, 2000);
+                });
+            }
+        };
+
+        // --- Main Initialization ---
+        
+        function updateNav() {
+            const user = authState.user;
+            const links = [
+                { name: 'Browse', path: '/' },
+                ...(user ? [
+                    { name: 'Publish Script', path: '/publish' },
+                    { name: 'Logout', action: 'logout' }
+                ] : [
+                    { name: 'Login / Join', path: '/login' }
+                ])
+            ];
+
+            const renderLinks = (isMobile) => links.map(link => {
+                if (link.action === 'logout') {
+                    return `<button onclick="window.handleLogout()" class="${isMobile ? 'block w-full text-left' : ''} px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:text-white hover:bg-white/10 transition">Logout</button>`;
+                }
+                return `<a href="#" onclick="event.preventDefault(); window.router.navigate('${link.path}')" class="${isMobile ? 'block' : ''} px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:text-white hover:bg-white/10 transition">${link.name}</a>`;
+            }).join('');
+
+            const deskNav = document.getElementById('nav-links');
+            const mobNav = document.getElementById('mobile-nav-links');
+            
+            if(deskNav) deskNav.innerHTML = renderLinks(false);
+            if(mobNav) mobNav.innerHTML = renderLinks(true);
+        }
+
+        window.handleLogout = async () => {
+            await signOut();
+            window.router.navigate('/');
+        };
+
+        function setupConfigModal() {
+            const modal = document.getElementById('sb-settings-modal');
+            const backdrop = document.getElementById('sb-modal-backdrop');
+            const closeBtn = document.getElementById('close-sb-modal');
+            const form = document.getElementById('sb-config-form');
+            const clearBtn = document.getElementById('clear-config-btn');
+            
+            // Config Button in Footer
+            const footerText = document.querySelector('footer div p');
+            if(footerText) {
+                const btn = document.createElement('button');
+                btn.innerText = '• DB Config';
+                btn.className = 'ml-2 text-xs text-gray-600 hover:text-gorilla-400 transition underline decoration-dotted';
+                btn.onclick = () => {
+                    // Populate current values
+                    const stored = JSON.parse(localStorage.getItem('gorilla_sb_config') || '{}');
+                    document.getElementById('sb-url').value = stored.url || '';
+                    document.getElementById('sb-key').value = stored.key || '';
+                    modal.classList.remove('hidden');
+                };
+                footerText.appendChild(btn);
+            }
+
+            const closeModal = () => modal.classList.add('hidden');
+            backdrop.addEventListener('click', closeModal);
+            closeBtn.addEventListener('click', closeModal);
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const url = document.getElementById('sb-url').value.trim();
+                const key = document.getElementById('sb-key').value.trim();
+                saveConfiguration(url, key);
+            });
+
+            clearBtn.addEventListener('click', async () => {
+                if(confirm('Switch back to Demo Mode (Local Storage)?')) {
+                    saveConfiguration('', '');
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initSupabase();
+            
+            // Setup Router
+            const router = new Router();
+            window.router = router;
+
+            router.addRoute('/', HomeView);
+            router.addRoute('/login', LoginView);
+            router.addRoute('/publish', PublishView);
+            router.addRoute('/script/:id', ScriptDetailView);
+            router.addRoute('/setup', SetupView);
+
+            router.init();
+            
+            // Ensure nav is up to date initially
+            updateNav();
+
+            // Mobile Menu Toggle
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            setupConfigModal();
+        });
+    </script>
+</body>
+</html>
